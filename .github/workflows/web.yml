@@ -1,0 +1,66 @@
+name: Web (Next.js)
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/web.yml"]
+  pull_request:
+    paths: ["web/**", ".github/workflows/web.yml"]
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: localipet
+          POSTGRES_PASSWORD: localipet
+          POSTGRES_DB: localipet
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U localipet"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://localipet:localipet@localhost:5432/localipet
+      AUTH_SECRET: ci-only-secret-not-used-anywhere-else-0123456789
+      NEXT_PUBLIC_BASE_URL: http://localhost:3000
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Aplicar migraciones en una base limpia
+        run: npx prisma migrate deploy
+
+      - name: Comprobar que las migraciones coinciden con el schema
+        run: npx prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tipado
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
