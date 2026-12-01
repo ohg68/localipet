@@ -8,9 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "postinstall": "prisma generate",
-    "vercel-build": "([ \"$VERCEL_ENV\" != \"production\" ] || prisma migrate deploy) && next build",
+    "vercel-build": "([ \"$VERCEL_ENV\" != \"production\" ] || sh scripts/migrate-deploy.sh) && next build",
     "typecheck": "tsc --noEmit",
-    "db:migrate": "prisma migrate deploy",
+    "db:migrate": "sh scripts/migrate-deploy.sh",
     "db:migrate:dev": "prisma migrate dev"
   },
   "dependencies": {
