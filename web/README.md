@@ -18,7 +18,7 @@ npm run dev               # http://localhost:3000
 | --- | --- |
 | `npm run dev` | Servidor de desarrollo |
 | `npm run build` | Build de producción |
-| `npm run vercel-build` | Migraciones + build (lo usa Vercel) |
+| `npm run vercel-build` | Build en Vercel; en producción aplica antes las migraciones |
 | `npm run lint` / `npm run typecheck` | Comprobaciones de calidad |
 | `npm run db:migrate` | Aplica migraciones pendientes (`prisma migrate deploy`) |
 | `npm run db:migrate:dev` | Crea una migración nueva al cambiar `schema.prisma` |
@@ -27,4 +27,4 @@ npm run dev               # http://localhost:3000
 
 - **Root Directory** del proyecto: `web`.
 - Variables obligatorias: `DATABASE_URL`, `AUTH_SECRET`, `NEXT_PUBLIC_BASE_URL`.
-- Cada despliegue aplica las migraciones pendientes antes de compilar.
+- Solo los despliegues de **producción** aplican migraciones. Las previews de cada PR no tocan la base, así un PR sin fusionar nunca cambia la base real.
